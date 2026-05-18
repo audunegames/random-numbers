@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using UnityEngine;
 
 namespace Audune.Utils.Random
 {
@@ -101,6 +102,51 @@ namespace Audune.Utils.Random
     public float Value()
     {
       return WithRandom(() => UnityEngine.Random.value);
+    }
+
+    /// <summary>
+    /// Returns a random <c>Vector2</c> inside or on a circle with radius 1.
+    /// </summary>
+    /// <returns>A random <c>Vector2</c> inside or on a circle with radius 1.</returns>
+    public Vector2 InsideUnitCircle()
+    {
+      return WithRandom(() => UnityEngine.Random.insideUnitCircle);
+    }
+
+    /// <summary>
+    /// Returns a random <c>Vector3</c> inside or on a sphere with radius 1.
+    /// </summary>
+    /// <returns>A random <c>Vector3</c> inside or on a sphere with radius 1.</returns>
+    public Vector3 InsideUnitSphere()
+    {
+      return WithRandom(() => UnityEngine.Random.insideUnitSphere);
+    }
+    
+    /// <summary>
+    /// Returns a random <c>Vector3</c> on the surface of a sphere with radius 1.
+    /// </summary>
+    /// <returns>A random <c>Vector3</c> on the surface of a sphere with radius 1.</returns>
+    public Vector3 OnUnitSphere()
+    {
+      return WithRandom(() => UnityEngine.Random.onUnitSphere);
+    }
+    
+    /// <summary>
+    /// Returns a random <c>Quaternion</c>.
+    /// </summary>
+    /// <returns>A random <c>Quaternion</c>.</returns>
+    public Quaternion Rotation()
+    {
+      return WithRandom(() => UnityEngine.Random.rotation);
+    }
+    
+    /// <summary>
+    /// Returns a random <c>Quaternion</c> with uniform distribution.
+    /// </summary>
+    /// <returns>A random <c>Quaternion</c> with uniform distribution.</returns>
+    public Quaternion RotationUniform()
+    {
+      return WithRandom(() => UnityEngine.Random.rotationUniform);
     }
 
     /// <summary>
@@ -385,7 +431,6 @@ namespace Audune.Utils.Random
       return BitConverter.ToInt32(hash, 0);
     }
     
-    #region Deriving seeds
     /// <summary>
     /// Derives a new seed by hashing the specified key with the seed.
     /// </summary>
@@ -406,7 +451,6 @@ namespace Audune.Utils.Random
         return hash;
       }
     }
-    #endregion
     #endregion
   }
 }
