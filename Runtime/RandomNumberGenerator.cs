@@ -82,18 +82,7 @@ namespace Audune.Utils.Random
       return result;
     }
     
-    #region Deriving random number generators
-    /// <summary>
-    /// Derives a new seeded random number generator by hashing the specified key with its seed.
-    /// </summary>
-    /// <param name="key">The key to hash the seed with.</param>
-    /// <returns>The derived seeded random number generator for the key.</returns>
-    public RandomNumberGenerator Derive(string key)
-    {
-      return new RandomNumberGenerator(DeriveSeed(seed, key));
-    }
-    #endregion
-
+    
     #region Returning random values within a range
     /// <summary>
     /// Returns a random <c>float</c> between 0 and 1 inclusive.
@@ -409,7 +398,132 @@ namespace Audune.Utils.Random
     }
     #endregion
   
-    #region Converting and deriving seeds
+    #region Deriving random number generators
+    /// <summary>
+    /// Derives a new seeded random number generator by hashing the specified byte array key with its seed.
+    /// </summary>
+    /// <param name="key">The key to hash the seed with.</param>
+    /// <returns>The derived seeded random number generator for the key.</returns>
+    public RandomNumberGenerator Derive(byte[] key)
+    {
+      return new RandomNumberGenerator(DeriveSeed(seed, key));
+    }
+    
+    /// <summary>
+    /// Derives a new seeded random number generator by hashing the specified string key with its seed.
+    /// </summary>
+    /// <param name="key">The key to hash the seed with.</param>
+    /// <returns>The derived seeded random number generator for the key.</returns>
+    public RandomNumberGenerator Derive(string key)
+    {
+      return new RandomNumberGenerator(DeriveSeed(seed, key));
+    }
+    
+    /// <summary>
+    /// Derives a new seeded random number generator by hashing the specified integer values with its seed.
+    /// </summary>
+    /// <param name="values">The integer values to hash the seed with.</param>
+    /// <returns>The derived seeded random number generator for the integer values.</returns>
+    public RandomNumberGenerator Derive(params int[] values)
+    {
+      return new RandomNumberGenerator(DeriveSeed(seed, values));
+    }
+    
+    /// <summary>
+    /// Derives a new seeded random number generator by hashing the specified float values with its seed.
+    /// </summary>
+    /// <param name="values">The float values to hash the seed with.</param>
+    /// <returns>The derived seeded random number generator for the float values.</returns>
+    public RandomNumberGenerator Derive(params float[] values)
+    {
+      return new RandomNumberGenerator(DeriveSeed(seed, values));
+    }
+    
+    /// <summary>
+    /// Derives a new seeded random number generator by hashing the specified two-dimensional vector with its seed.
+    /// </summary>
+    /// <param name="vector">The two-dimensional vector to hash the seed with.</param>
+    /// <returns>The derived seeded random number generator for the two-dimensional vector.</returns>
+    public RandomNumberGenerator Derive(Vector2 vector)
+    {
+      return new RandomNumberGenerator(DeriveSeed(seed, vector));
+    }
+    
+    /// <summary>
+    /// Derives a new seeded random number generator by hashing the specified three-dimensional vector with its seed.
+    /// </summary>
+    /// <param name="vector">The three-dimensional vector to hash the seed with.</param>
+    /// <returns>The derived seeded random number generator for the three-dimensional vector.</returns>
+    public RandomNumberGenerator Derive(Vector3 vector)
+    {
+      return new RandomNumberGenerator(DeriveSeed(seed, vector));
+    }
+    #endregion
+
+    #region Hashing random number generators
+    /// <summary>
+    /// Creates a new seeded random number generator by hashing the specified byte array key.
+    /// </summary>
+    /// <param name="key">The key to hash.</param>
+    /// <returns>A new seeded random number generator for the key.</returns>
+    public static RandomNumberGenerator Hash(byte[] key)
+    {
+      return new RandomNumberGenerator(HashSeed(key));
+    }
+    
+    /// <summary>
+    /// Creates a new seeded random number generator by hashing the specified string key.
+    /// </summary>
+    /// <param name="key">The key to hash.</param>
+    /// <returns>A new seeded random number generator for the key.</returns>
+    public static RandomNumberGenerator Hash(string key)
+    {
+      return new RandomNumberGenerator(HashSeed(key));
+    }
+    
+    /// <summary>
+    /// Creates a new seeded random number generator by hashing the specified integer values.
+    /// </summary>
+    /// <param name="values">The integer values to hash.</param>
+    /// <returns>A new seeded random number generator for the integer values.</returns>
+    public static RandomNumberGenerator Hash(params int[] values)
+    {
+      return new RandomNumberGenerator(HashSeed(values));
+    }
+    
+    /// <summary>
+    /// Creates a new seeded random number generator by hashing the specified float values.
+    /// </summary>
+    /// <param name="values">The float values to hash.</param>
+    /// <returns>A new seeded random number generator for the float values.</returns>
+    public static RandomNumberGenerator Hash(params float[] values)
+    {
+      return new RandomNumberGenerator(HashSeed(values));
+    }
+    
+    /// <summary>
+    /// Creates a new seeded random number generator by hashing the specified two-dimensional vector.
+    /// </summary>
+    /// <param name="vector">The two-dimensional vector to hash.</param>
+    /// <returns>A new seeded random number generator for the two-dimensional vector.</returns>
+    public static RandomNumberGenerator Hash(Vector2 vector)
+    {
+      return new RandomNumberGenerator(HashSeed(vector));
+    }
+    
+    /// <summary>
+    /// Creates a new seeded random number generator by hashing the specified three-dimensional vector.
+    /// </summary>
+    /// <param name="vector">The three-dimensional vector to hash.</param>
+    /// <returns>A new seeded random number generator for the three-dimensional vector.</returns>
+    public static RandomNumberGenerator Hash(Vector3 vector)
+    {
+      return new RandomNumberGenerator(HashSeed(vector));
+    }
+    #endregion
+    
+    
+    #region Converting seeds
     /// <summary>
     /// Converts a seed string to an <c>int</c> to be usable when constructing a random number generator.
     /// </summary>
@@ -430,14 +544,16 @@ namespace Audune.Utils.Random
       var hash = md5.ComputeHash(Encoding.UTF8.GetBytes(seedString));
       return BitConverter.ToInt32(hash, 0);
     }
+    #endregion
     
+    #region Deriving seeds
     /// <summary>
-    /// Derives a new seed by hashing the specified key with the seed.
+    /// Derives a new seed by hashing the specified byte array key with the seed.
     /// </summary>
     /// <param name="seed">The seed to hash.</param>
     /// <param name="key">The key to hash the seed with.</param>
     /// <returns>The derived seed for the key.</returns>
-    public static int DeriveSeed(int seed, string key)
+    public static int DeriveSeed(int seed, byte[] key)
     {
       unchecked
       {
@@ -450,6 +566,126 @@ namespace Audune.Utils.Random
         
         return hash;
       }
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified string key with the seed.
+    /// </summary>
+    /// <param name="seed">The seed to hash.</param>
+    /// <param name="key">The key to hash the seed with.</param>
+    /// <returns>The derived seed for the key.</returns>
+    public static int DeriveSeed(int seed, string key)
+    {
+      var bytes = Encoding.UTF8.GetBytes(key);
+      return DeriveSeed(seed, bytes);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified integer values with the seed.
+    /// </summary>
+    /// <param name="seed">The seed to hash.</param>
+    /// <param name="values">The integer values to hash the seed with.</param>
+    /// <returns>The derived seed for the values.</returns>
+    public static int DeriveSeed(int seed, params int[] values)
+    {
+      var bytes = values.SelectMany(BitConverter.GetBytes).ToArray();
+      return DeriveSeed(seed, bytes);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified float values with the seed.
+    /// </summary>
+    /// <param name="seed">The seed to hash.</param>
+    /// <param name="values">The float values to hash the seed with.</param>
+    /// <returns>The derived seed for the values.</returns>
+    public static int DeriveSeed(int seed, params float[] values)
+    {
+      var bytes = values.SelectMany(BitConverter.GetBytes).ToArray();
+      return DeriveSeed(seed, bytes);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified two-dimensional vector with the seed.
+    /// </summary>
+    /// <param name="seed">The seed to hash.</param>
+    /// <param name="vector">The two-dimensional vector to hash the seed with.</param>
+    /// <returns>The derived seed for the two-dimensional vector.</returns>
+    public static int DeriveSeed(int seed, Vector2 vector)
+    {
+      return DeriveSeed(seed, vector.x, vector.y);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified three-dimensional vector with the seed.
+    /// </summary>
+    /// <param name="seed">The seed to hash.</param>
+    /// <param name="vector">The three-dimensional vector to hash the seed with.</param>
+    /// <returns>The derived seed for the three-dimensional vector.</returns>
+    public static int DeriveSeed(int seed, Vector3 vector)
+    {
+      return DeriveSeed(seed, vector.x, vector.y, vector.z);
+    }
+    #endregion
+    
+    #region Hashing seeds
+    /// <summary>
+    /// Derives a new seed by hashing the specified byte array key.
+    /// </summary>
+    /// <param name="key">The key to hash.</param>
+    /// <returns>The derived seed for the key.</returns>
+    public static int HashSeed(byte[] key)
+    {
+      return DeriveSeed(0, key);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified string key.
+    /// </summary>
+    /// <param name="key">The key to hash.</param>
+    /// <returns>The derived seed for the key.</returns>
+    public static int HashSeed(string key)
+    {
+      return DeriveSeed(0, key);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified integer values.
+    /// </summary>
+    /// <param name="values">The integer values to hash.</param>
+    /// <returns>The derived seed for the values.</returns>
+    public static int HashSeed(params int[] values)
+    {
+      return DeriveSeed(0, values);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified float values.
+    /// </summary>
+    /// <param name="values">The float values to hash.</param>
+    /// <returns>The derived seed for the values.</returns>
+    public static int HashSeed(params float[] values)
+    {
+      return DeriveSeed(0, values);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified two-dimensional vector.
+    /// </summary>
+    /// <param name="vector">The two-dimensional vector to hash.</param>
+    /// <returns>The derived seed for the two-dimensional vector.</returns>
+    public static int HashSeed(Vector2 vector)
+    {
+      return DeriveSeed(0, vector);
+    }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified three-dimensional vector.
+    /// </summary>
+    /// <param name="vector">The three-dimensional vector to hash.</param>
+    /// <returns>The derived seed for the three-dimensional vector.</returns>
+    public static int HashSeed(Vector3 vector)
+    {
+      return DeriveSeed(0, vector);
     }
     #endregion
   }
