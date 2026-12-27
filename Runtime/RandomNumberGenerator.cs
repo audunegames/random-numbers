@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
@@ -243,7 +241,7 @@ namespace Audune.Utils.Random
     }
 
     /// <summary>
-    /// Returns if a random element that matches the specified predicate can be chosed from the enumerable.
+    /// Returns if a random element that matches the specified predicate can be chosen from the enumerable.
     /// </summary>
     /// <typeparam name="T">The type of the elements in the enumerable.</typeparam>
     /// <param name="enumerable">The enumerable to pick an element from.</param>
@@ -459,92 +457,6 @@ namespace Audune.Utils.Random
       return new RandomNumberGenerator(DeriveSeed(seed, vector));
     }
     #endregion
-
-    #region Hashing random number generators
-    /// <summary>
-    /// Creates a new seeded random number generator by hashing the specified byte array key.
-    /// </summary>
-    /// <param name="key">The key to hash.</param>
-    /// <returns>A new seeded random number generator for the key.</returns>
-    public static RandomNumberGenerator Hash(byte[] key)
-    {
-      return new RandomNumberGenerator(HashSeed(key));
-    }
-    
-    /// <summary>
-    /// Creates a new seeded random number generator by hashing the specified string key.
-    /// </summary>
-    /// <param name="key">The key to hash.</param>
-    /// <returns>A new seeded random number generator for the key.</returns>
-    public static RandomNumberGenerator Hash(string key)
-    {
-      return new RandomNumberGenerator(HashSeed(key));
-    }
-    
-    /// <summary>
-    /// Creates a new seeded random number generator by hashing the specified integer values.
-    /// </summary>
-    /// <param name="values">The integer values to hash.</param>
-    /// <returns>A new seeded random number generator for the integer values.</returns>
-    public static RandomNumberGenerator Hash(params int[] values)
-    {
-      return new RandomNumberGenerator(HashSeed(values));
-    }
-    
-    /// <summary>
-    /// Creates a new seeded random number generator by hashing the specified float values.
-    /// </summary>
-    /// <param name="values">The float values to hash.</param>
-    /// <returns>A new seeded random number generator for the float values.</returns>
-    public static RandomNumberGenerator Hash(params float[] values)
-    {
-      return new RandomNumberGenerator(HashSeed(values));
-    }
-    
-    /// <summary>
-    /// Creates a new seeded random number generator by hashing the specified two-dimensional vector.
-    /// </summary>
-    /// <param name="vector">The two-dimensional vector to hash.</param>
-    /// <returns>A new seeded random number generator for the two-dimensional vector.</returns>
-    public static RandomNumberGenerator Hash(Vector2 vector)
-    {
-      return new RandomNumberGenerator(HashSeed(vector));
-    }
-    
-    /// <summary>
-    /// Creates a new seeded random number generator by hashing the specified three-dimensional vector.
-    /// </summary>
-    /// <param name="vector">The three-dimensional vector to hash.</param>
-    /// <returns>A new seeded random number generator for the three-dimensional vector.</returns>
-    public static RandomNumberGenerator Hash(Vector3 vector)
-    {
-      return new RandomNumberGenerator(HashSeed(vector));
-    }
-    #endregion
-    
-    
-    #region Converting seeds
-    /// <summary>
-    /// Converts a seed string to an <c>int</c> to be usable when constructing a random number generator.
-    /// </summary>
-    /// <param name="seedString">The string to convert.</param>
-    /// <returns>The <c>int</c> value parsed from the string if any, or the hashed string value, or <c>null</c> if the string is empty.</returns>
-    public static int ConvertSeed(string seedString)
-    {
-      // Check if the string is empty
-      if (string.IsNullOrEmpty(seedString))
-        return 0;
-
-      // Check if the string can be parsed as an integer
-      if (int.TryParse(seedString, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seed))
-        return seed;
-
-      // Return a hash of the string
-      using var md5 = MD5.Create();
-      var hash = md5.ComputeHash(Encoding.UTF8.GetBytes(seedString));
-      return BitConverter.ToInt32(hash, 0);
-    }
-    #endregion
     
     #region Deriving seeds
     /// <summary>
@@ -569,6 +481,17 @@ namespace Audune.Utils.Random
     }
     
     /// <summary>
+    /// Derives a new seed by hashing the specified byte array key.
+    /// </summary>
+    /// <param name="key">The key to hash.</param>
+    /// <returns>The derived seed for the key.</returns>
+    public static int DeriveSeed(byte[] key)
+    {
+      return DeriveSeed(0, key);
+    }
+    
+    
+    /// <summary>
     /// Derives a new seed by hashing the specified string key with the seed.
     /// </summary>
     /// <param name="seed">The seed to hash.</param>
@@ -579,6 +502,17 @@ namespace Audune.Utils.Random
       var bytes = Encoding.UTF8.GetBytes(key);
       return DeriveSeed(seed, bytes);
     }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified string key.
+    /// </summary>
+    /// <param name="key">The key to hash.</param>
+    /// <returns>The derived seed for the key.</returns>
+    public static int DeriveSeed(string key)
+    {
+      return DeriveSeed(0, key);
+    }
+    
     
     /// <summary>
     /// Derives a new seed by hashing the specified integer values with the seed.
@@ -593,6 +527,17 @@ namespace Audune.Utils.Random
     }
     
     /// <summary>
+    /// Derives a new seed by hashing the specified integer values.
+    /// </summary>
+    /// <param name="values">The integer values to hash.</param>
+    /// <returns>The derived seed for the values.</returns>
+    public static int DeriveSeed(params int[] values)
+    {
+      return DeriveSeed(0, values);
+    }
+    
+    
+    /// <summary>
     /// Derives a new seed by hashing the specified float values with the seed.
     /// </summary>
     /// <param name="seed">The seed to hash.</param>
@@ -603,6 +548,17 @@ namespace Audune.Utils.Random
       var bytes = values.SelectMany(BitConverter.GetBytes).ToArray();
       return DeriveSeed(seed, bytes);
     }
+    
+    /// <summary>
+    /// Derives a new seed by hashing the specified float values.
+    /// </summary>
+    /// <param name="values">The float values to hash.</param>
+    /// <returns>The derived seed for the values.</returns>
+    public static int DeriveSeed(params float[] values)
+    {
+      return DeriveSeed(0, values);
+    }
+    
     
     /// <summary>
     /// Derives a new seed by hashing the specified two-dimensional vector with the seed.
@@ -616,6 +572,17 @@ namespace Audune.Utils.Random
     }
     
     /// <summary>
+    /// Derives a new seed by hashing the specified two-dimensional vector.
+    /// </summary>
+    /// <param name="vector">The two-dimensional vector to hash.</param>
+    /// <returns>The derived seed for the two-dimensional vector.</returns>
+    public static int DeriveSeed(Vector2 vector)
+    {
+      return DeriveSeed(0, vector);
+    }
+    
+    
+    /// <summary>
     /// Derives a new seed by hashing the specified three-dimensional vector with the seed.
     /// </summary>
     /// <param name="seed">The seed to hash.</param>
@@ -625,67 +592,134 @@ namespace Audune.Utils.Random
     {
       return DeriveSeed(seed, vector.x, vector.y, vector.z);
     }
-    #endregion
-    
-    #region Hashing seeds
-    /// <summary>
-    /// Derives a new seed by hashing the specified byte array key.
-    /// </summary>
-    /// <param name="key">The key to hash.</param>
-    /// <returns>The derived seed for the key.</returns>
-    public static int HashSeed(byte[] key)
-    {
-      return DeriveSeed(0, key);
-    }
-    
-    /// <summary>
-    /// Derives a new seed by hashing the specified string key.
-    /// </summary>
-    /// <param name="key">The key to hash.</param>
-    /// <returns>The derived seed for the key.</returns>
-    public static int HashSeed(string key)
-    {
-      return DeriveSeed(0, key);
-    }
-    
-    /// <summary>
-    /// Derives a new seed by hashing the specified integer values.
-    /// </summary>
-    /// <param name="values">The integer values to hash.</param>
-    /// <returns>The derived seed for the values.</returns>
-    public static int HashSeed(params int[] values)
-    {
-      return DeriveSeed(0, values);
-    }
-    
-    /// <summary>
-    /// Derives a new seed by hashing the specified float values.
-    /// </summary>
-    /// <param name="values">The float values to hash.</param>
-    /// <returns>The derived seed for the values.</returns>
-    public static int HashSeed(params float[] values)
-    {
-      return DeriveSeed(0, values);
-    }
-    
-    /// <summary>
-    /// Derives a new seed by hashing the specified two-dimensional vector.
-    /// </summary>
-    /// <param name="vector">The two-dimensional vector to hash.</param>
-    /// <returns>The derived seed for the two-dimensional vector.</returns>
-    public static int HashSeed(Vector2 vector)
-    {
-      return DeriveSeed(0, vector);
-    }
     
     /// <summary>
     /// Derives a new seed by hashing the specified three-dimensional vector.
     /// </summary>
     /// <param name="vector">The three-dimensional vector to hash.</param>
     /// <returns>The derived seed for the three-dimensional vector.</returns>
-    public static int HashSeed(Vector3 vector)
+    public static int DeriveSeed(Vector3 vector)
     {
       return DeriveSeed(0, vector);
+    }
+    #endregion
+    
+    #region Obsolete methods
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(byte[])"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(byte[]) instead.")]
+    public static RandomNumberGenerator Hash(byte[] key)
+    {
+      return new RandomNumberGenerator(HashSeed(key));
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(string)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(string) instead.")]
+    public static RandomNumberGenerator Hash(string key)
+    {
+      return new RandomNumberGenerator(HashSeed(key));
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(int[])"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(int[]) instead.")]
+    public static RandomNumberGenerator Hash(params int[] values)
+    {
+      return new RandomNumberGenerator(HashSeed(values));
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(float[])"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(float[]) instead.")]
+    public static RandomNumberGenerator Hash(params float[] values)
+    {
+      return new RandomNumberGenerator(HashSeed(values));
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(Vector2)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(Vector2) instead.")]
+    public static RandomNumberGenerator Hash(Vector2 vector)
+    {
+      return new RandomNumberGenerator(HashSeed(vector));
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(Vector3)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(Vector3) instead.")]
+    public static RandomNumberGenerator Hash(Vector3 vector)
+    {
+      return new RandomNumberGenerator(HashSeed(vector));
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(string)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(string) instead.")]
+    public static int ConvertSeed(string seedString)
+    {
+      return DeriveSeed(seedString);
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(byte[])"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(byte[]) instead.")]
+    public static int HashSeed(byte[] key)
+    {
+      return DeriveSeed(key);
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(string)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(string) instead.")]
+    public static int HashSeed(string key)
+    {
+      return DeriveSeed(key);
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(int[])"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(int[]) instead.")]
+    public static int HashSeed(params int[] values)
+    {
+      return DeriveSeed(values);
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(float[])"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(float[]) instead.")]
+    public static int HashSeed(params float[] values)
+    {
+      return DeriveSeed(values);
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(Vector2)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(Vector2) instead.")]
+    public static int HashSeed(Vector2 vector)
+    {
+      return DeriveSeed(vector);
+    }
+    
+    /// <summary>
+    /// Obsolete. Use <see cref="DeriveSeed(Vector3)"/> instead.
+    /// </summary>
+    [Obsolete("Use RandomNumberGenerator.DeriveSeed(Vector3) instead.")]
+    public static int HashSeed(Vector3 vector)
+    {
+      return DeriveSeed(vector);
     }
     #endregion
   }
