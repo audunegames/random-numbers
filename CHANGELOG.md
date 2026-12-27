@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+
+## [2.0.0] - 2026-12-27
+
+### Added
+
+- Added `DeriveSeed` overloads with a single parameter that call the two-parameter variants with a base seed of zero.
+
+### Deprecated
+
+- Made all `HashSeed` overloads obsolete in favor of new `DeriveSeed` overloads.
+- Made all `Hash` overloads obsolete in favor of calling the `RandomNumberGenerator` constructor in combination with a `DeriveSeed` call.
+- Made the `ConvertSeed` method, that used an MD5 string conversion, obsolete in favor of `DeriveSeed`, that uses a hash-based string conversion. 
+
 ## [1.0.5] - 2026-06-03
 
 ### Fixed
